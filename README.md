@@ -72,38 +72,36 @@ jobs:
   register-event:
     runs-on: ubuntu-latest
     steps:
-    - uses: pipe-cd/actions-event-register@v1
+    - uses: pipe-cd/actions-event-register@v1.2.1
       with:
         api-address: ${{ secrets.PIPECD_API_ADDRESS }}
         api-key: ${{ secrets.PIPECD_API_KEY }}
         event-name: image-update
         labels: app=foo,env=dev
         data: ${{ github.sha }}
-        pipectl-version: v0.41.3
 ```
 
-### Using git tag as data
+### Using a Git tag as data
+
+Pushing a new tag such as `v1.2.3` registers `v1.2.3` as the event data.
+Moving or deleting an existing tag skips the job.
 
 ```yaml
 name: "Register an event on PipeCD"
 on:
   push:
-    branches:
-    - main
+    tags:
+    - 'v[0-9]+.[0-9]+.[0-9]+'
 jobs:
   register-event:
+    if: github.event.created
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-      with:
-        fetch-depth: 0
-    - run: echo "TAG=`git describe --tags`" >> $GITHUB_ENV
-    - uses: pipe-cd/actions-event-register@v1
+    - uses: pipe-cd/actions-event-register@v1.2.1
       with:
         api-address: ${{ secrets.PIPECD_API_ADDRESS }}
         api-key: ${{ secrets.PIPECD_API_KEY }}
         event-name: image-update
         labels: app=foo,env=dev
-        data: ${{ env.TAG }}
-        pipectl-version: v0.41.3
+        data: ${{ github.ref_name }}
 ```
